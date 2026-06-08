@@ -1,37 +1,126 @@
-// Import necessary hooks and components from react-router-dom and other libraries.
-import { Link, useParams } from "react-router-dom";  // To use link for navigation and useParams to get URL parameters
-import PropTypes from "prop-types";  // To define prop types for this component
-import rigoImageUrl from "../assets/img/rigo-baby.jpg"  // Import an image asset
-import useGlobalReducer from "../hooks/useGlobalReducer";  // Import a custom hook for accessing the global state
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import characterImage from "../assets/img/luke.jpg";
+import planetImage from "../assets/img/tatooine.jpg";
+import vehicleImage from "../assets/img/xwing.jpg";
 
-// Define and export the Single component which displays individual item details.
-export const Single = props => {
-  // Access the global state using the custom hook.
-  const { store } = useGlobalReducer()
+export const Single = () => {
 
-  // Retrieve the 'theId' URL parameter using useParams hook.
-  const { theId } = useParams()
-  const singleTodo = store.todos.find(todo => todo.id === parseInt(theId));
+	const { type, id } = useParams();
 
-  return (
-    <div className="container text-center">
-      {/* Display the title of the todo element dynamically retrieved from the store using theId. */}
-      <h1 className="display-4">Todo: {singleTodo?.title}</h1>
-      <hr className="my-4" />  {/* A horizontal rule for visual separation. */}
+	const [details, setDetails] = useState(null);
 
-      {/* A Link component acts as an anchor tag but is used for client-side routing to prevent page reloads. */}
-      <Link to="/">
-        <span className="btn btn-primary btn-lg" href="#" role="button">
-          Back home
-        </span>
-      </Link>
-    </div>
-  );
-};
+	useEffect(() => {
 
-// Use PropTypes to validate the props passed to this component, ensuring reliable behavior.
-Single.propTypes = {
-  // Although 'match' prop is defined here, it is not used in the component.
-  // Consider removing or using it as needed.
-  match: PropTypes.object
+		fetch(`https://www.swapi.tech/api/${type}/${id}`)
+			.then(response => response.json())
+			.then(data => {
+				setDetails(data.result.properties);
+			})
+			.catch(error => console.log(error));
+
+	}, [type, id]);
+
+	if (!details) {
+		return (
+			<div className="container text-center mt-5">
+				<h2 className="text-warning">Loading...</h2>
+			</div>
+		);
+	}
+
+let imageUrl = characterImage;
+
+  if (type === "planets") {
+    imageUrl = planetImage;
+  }
+
+  if (type === "vehicles") {
+    imageUrl = vehicleImage;
+  }
+
+	return (
+
+		<div className="container py-5">
+
+			{/* Imagen + Descripción */}
+			<div className="row mb-5">
+
+				<div className="col-md-6">
+
+					<img
+						src={imageUrl}
+						alt={details.name}
+						className="img-fluid rounded"
+						
+					/>
+
+				</div>
+
+				<div className="col-md-6 text-center">
+
+					<h1 className="display-4">
+						{details.name}
+					</h1>
+
+					<p className="lead mt-4">
+
+						This character belongs to the Star Wars universe.
+						The information displayed here comes directly from
+						the Star Wars API (SWAPI) and includes detailed
+						attributes about the selected entity.
+
+					</p>
+
+				</div>
+
+			</div>
+
+			{/* Línea roja estilo demo */}
+			<hr className="border border-danger border-2 opacity-100" />
+
+			{/* Tabla inferior estilo 4Geeks */}
+			<div className="row text-danger text-center mt-4">
+
+				<div className="col">
+					<h5>Name</h5>
+					<p>{details.name || "Unknown"}</p>
+				</div>
+
+				<div className="col">
+					<h5>Gender</h5>
+					<p>{details.gender || "Unknown"}</p>
+				</div>
+
+				<div className="col">
+					<h5>Hair Color</h5>
+					<p>{details.hair_color || "Unknown"}</p>
+				</div>
+
+				<div className="col">
+					<h5>Eye Color</h5>
+					<p>{details.eye_color || "Unknown"}</p>
+				</div>
+
+				<div className="col">
+					<h5>Birth Year</h5>
+					<p>{details.birth_year || "Unknown"}</p>
+				</div>
+
+			</div>
+
+			<div className="mt-5">
+
+				<Link
+					to="/"
+					className="btn btn-warning"
+				>
+					← Back Home
+				</Link>
+
+			</div>
+
+		</div>
+
+	);
 };
